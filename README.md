@@ -8,18 +8,17 @@ This repository contains my solutions for the [RS School. React.](https://github
 
 ## Course Modules
 
-| Branch             | Task                                    |
-| ------------------ | --------------------------------------- |
-| `class-components` | React. Week #1 — React Class Components |
-| `tests` | React. Week #2 — React: Unit Testing |
-| `functional-routing` | React. Week #3 — React: Routing and Hooks |
-| `state-management` | React. Week #4 — State Management and Context API |
-| `queries` | React. Week #5 — API Querying in React |
-| `forms` | React. Week #6 — React Forms |
-| `performance` | React. Week #7 — React: Performance |
-| `nextjs-ssr-ssg` | React. Week #8 — Next.js. Server Side Rendering |
-| `final` | React. Week #9 — Swagger/OpenAPI UI |
-| ...                | ...                                     |
+| Done | Branch               | Task                                              |
+| ---- | -------------------- | ------------------------------------------------- |
+| [ ]  | `class-components`   | React. Week #1 — React Class Components           |
+| [ ]  | `tests`              | React. Week #2 — React: Unit Testing              |
+| [ ]  | `functional-routing` | React. Week #3 — React: Routing and Hooks         |
+| [ ]  | `state-management`   | React. Week #4 — State Management and Context API |
+| [ ]  | `queries`            | React. Week #5 — API Querying in React            |
+| [ ]  | `forms`              | React. Week #6 — React Forms                      |
+| [ ]  | `performance`        | React. Week #7 — React: Performance               |
+| [ ]  | `nextjs-ssr-ssg`     | React. Week #8 — Next.js. Server Side Rendering   |
+| [ ]  | `final`              | React. Week #9 — Swagger/OpenAPI UI               |
 
 ## Create New Task
 
