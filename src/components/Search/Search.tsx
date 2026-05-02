@@ -13,10 +13,9 @@ class Search extends Component<SearchProps, SearchState> {
 
   handleSearch = (): void => {
     const trimmed = this.state.inputValue.trim();
+    this.setState({ inputValue: trimmed });
     const prev = this.props.initialTerm.trim();
-
     if (trimmed === prev) return;
-
     this.props.onSearch(trimmed);
   };
 
@@ -32,7 +31,7 @@ class Search extends Component<SearchProps, SearchState> {
         <input
           className="search__input"
           type="text"
-          placeholder="Search pokémon..."
+          placeholder="Search by character name…"
           value={this.state.inputValue}
           onChange={this.handleChange}
           onKeyDown={this.handleKeyDown}

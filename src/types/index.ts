@@ -1,21 +1,29 @@
-export interface Pokemon {
+/** Raw character shape from STAPI search (subset used for display). */
+export interface StapiCharacter {
+  uid: string;
   name: string;
-  url: string;
+  gender?: string | null;
+  yearOfBirth?: number | null;
+  placeOfBirth?: string | null;
+  deceased?: boolean | null;
+  hologram?: boolean;
+  fictionalCharacter?: boolean;
+  mirror?: boolean;
+  alternateReality?: boolean;
 }
 
-export interface PokemonDetail {
-  name: string;
-  id: number;
-  base_experience: number;
+export interface CharacterSearchResponse {
+  characters?: StapiCharacter[];
 }
 
-export interface ApiResponse {
-  count: number;
-  results: Pokemon[];
+export interface CharacterListItem {
+  uid: string;
+  name: string;
+  description: string;
 }
 
 export interface AppState {
-  items: Pokemon[];
+  items: CharacterListItem[];
   loading: boolean;
   error: string | null;
   searchTerm: string;
@@ -31,11 +39,11 @@ export interface SearchState {
 }
 
 export interface CardListProps {
-  items: Pokemon[];
+  items: CharacterListItem[];
 }
 
 export interface CardProps {
   name: string;
-  id: number | null;
-  url: string;
+  uid: string;
+  description: string;
 }

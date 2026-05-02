@@ -1,30 +1,68 @@
-import { type ApiResponse, type Pokemon } from '../types';
+import {
+  type CharacterListItem,
+  type CharacterSearchResponse,
+  type StapiCharacter,
+} from '../types';
 
-const BASE_URL = 'https://pokeapi.co/api/v2';
-const FETCH_LIMIT = 1500;
+const PAGE_SIZE = 20;
 
-export async function fetchPokemons(search: string): Promise<Pokemon[]> {
-  const response = await fetch(
-    `${BASE_URL}/pokemon?limit=${FETCH_LIMIT}&offset=0`
-  );
+const API_BASE = 'https://stapi.co/api';
+
+const SEARCH_URL = `${API_BASE}/v1/rest/character/search`;
+
+function buildCharacterDescription(c: StapiCharacter): string {
+  const parts: string[] = [];
+  if (c.gender) parts.push(`Gender: ${c.gender}`);
+  if (c.yearOfBirth != null) parts.push(`b. ${c.yearOfBirth}`);
+  if (c.placeOfBirth) parts.push(`Born: ${c.placeOfBirth}`);
+  if (c.deceased === true) parts.push('Deceased');
+  if (c.hologram) parts.push('Hologram');
+  if (c.mirror) parts.push('Mirror universe');
+  if (c.alternateReality) parts.push('Alternate reality');
+  if (c.fictionalCharacter) parts.push('Fictional (in-universe)');
+  return parts.length > 0
+    ? parts.join(' · ')
+    : 'No additional details in this record.';
+}
+
+function toListItems(characters: StapiCharacter[]): CharacterListItem[] {
+  return characters.map((c) => ({
+    uid: c.uid,
+    name: c.name,
+    description: buildCharacterDescription(c),
+  }));
+}
+
+function searchQuery(): string {
+  const q = new URLSearchParams({
+    pageNumber: '0',
+    pageSize: String(PAGE_SIZE),
+  });
+  return q.toString();
+}
+
+export async function fetchCharacters(
+  searchTerm: string
+): Promise<CharacterListItem[]> {
+  const query = searchQuery();
+  const trimmed = searchTerm.trim();
+
+  const response = trimmed
+    ? await fetch(`${SEARCH_URL}?${query}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({ name: trimmed }),
+      })
+    : await fetch(`${SEARCH_URL}?${query}`, { method: 'GET' });
 
   if (!response.ok) {
-    throw new Error(`Error ${response.status}: Failed to fetch pokémons`);
+    throw new Error(`Error ${response.status}: Failed to load characters`);
   }
 
-  const data: ApiResponse = await response.json();
+  const data: CharacterSearchResponse = await response.json();
+  const characters = Array.isArray(data.characters) ? data.characters : [];
 
-  if (!search.trim()) {
-    return data.results;
-  }
-
-  const filtered = data.results.filter((pokemon) =>
-    pokemon.name.toLowerCase().includes(search.trim().toLowerCase())
-  );
-
-  if (filtered.length === 0) {
-    throw new Error(`No pokémons found for "${search}"`);
-  }
-
-  return filtered;
+  return toListItems(characters);
 }

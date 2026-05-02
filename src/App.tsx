@@ -1,6 +1,6 @@
 import { Component } from 'react';
-import { fetchPokemons } from './services/api';
-import { type AppState, type Pokemon } from './types';
+import { fetchCharacters } from './services/api';
+import { type AppState, type CharacterListItem } from './types';
 import Header from './components/Header/Header';
 import Main from './components/Main/Main';
 import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary';
@@ -8,7 +8,7 @@ import ErrorTrigger from './components/ErrorTrigger/ErrorTrigger';
 import './App.css';
 
 const LS_KEY = 'searchTerm';
-const LOADING_SIMULATION_MS = 500;
+const LOADING_SIMULATION_MS = 250;
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => {
@@ -21,7 +21,7 @@ class App extends Component<object, AppState> {
     items: [],
     loading: false,
     error: null,
-    searchTerm: localStorage.getItem(LS_KEY) ?? '',
+    searchTerm: (localStorage.getItem(LS_KEY) ?? '').trim(),
   };
 
   componentDidMount(): void {
@@ -33,7 +33,7 @@ class App extends Component<object, AppState> {
 
     try {
       await delay(LOADING_SIMULATION_MS);
-      const items: Pokemon[] = await fetchPokemons(term);
+      const items: CharacterListItem[] = await fetchCharacters(term);
       this.setState({ items, loading: false });
     } catch (err) {
       const message =
@@ -43,9 +43,10 @@ class App extends Component<object, AppState> {
   };
 
   handleSearch = (term: string): void => {
-    localStorage.setItem(LS_KEY, term);
-    this.setState({ searchTerm: term });
-    this.fetchData(term);
+    const trimmed = term.trim();
+    localStorage.setItem(LS_KEY, trimmed);
+    this.setState({ searchTerm: trimmed });
+    this.fetchData(trimmed);
   };
 
   render() {

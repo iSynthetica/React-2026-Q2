@@ -1,11 +1,11 @@
 import { Component } from 'react';
 import CardList from '../CardList/CardList';
 import Spinner from '../Spinner/Spinner';
-import { type Pokemon } from '../../types';
+import { type CharacterListItem } from '../../types';
 import './Main.css';
 
 interface MainProps {
-  items: Pokemon[];
+  items: CharacterListItem[];
   loading: boolean;
   error: string | null;
 }
