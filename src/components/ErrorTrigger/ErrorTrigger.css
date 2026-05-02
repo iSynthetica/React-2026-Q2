@@ -1,7 +1,10 @@
 .error-trigger {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 100%;
   display: flex;
   justify-content: flex-end;
-  padding: 8px 0;
+  padding-top: 8px;
 }
 
 .error-trigger__btn {

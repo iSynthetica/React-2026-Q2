@@ -8,6 +8,13 @@ import ErrorTrigger from './components/ErrorTrigger/ErrorTrigger';
 import './App.css';
 
 const LS_KEY = 'searchTerm';
+const LOADING_SIMULATION_MS = 500;
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
 
 class App extends Component<object, AppState> {
   state: AppState = {
@@ -25,6 +32,7 @@ class App extends Component<object, AppState> {
     this.setState({ loading: true, error: null });
 
     try {
+      await delay(LOADING_SIMULATION_MS);
       const items: Pokemon[] = await fetchPokemons(term);
       this.setState({ items, loading: false });
     } catch (err) {
@@ -48,8 +56,8 @@ class App extends Component<object, AppState> {
         <ErrorBoundary>
           <Header initialTerm={searchTerm} onSearch={this.handleSearch} />
           <Main items={items} loading={loading} error={error} />
+          <ErrorTrigger />
         </ErrorBoundary>
-        <ErrorTrigger /> {/* 👈 поза ErrorBoundary — завжди видима */}
       </div>
     );
   }
