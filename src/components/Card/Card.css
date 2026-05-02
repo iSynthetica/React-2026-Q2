@@ -20,7 +20,15 @@
 }
 
 .card__description {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   color: #7f8c8d;
   font-size: 0.9rem;
+}
+
+.card__description-line {
   word-break: break-all;
 }

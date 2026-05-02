@@ -36,5 +36,6 @@ export interface CardListProps {
 
 export interface CardProps {
   name: string;
-  description: string;
+  id: number | null;
+  url: string;
 }

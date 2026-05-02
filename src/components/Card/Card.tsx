@@ -4,12 +4,15 @@ import './Card.css';
 
 class Card extends Component<CardProps> {
   render() {
-    const { name, description } = this.props;
+    const { name, id, url } = this.props;
 
     return (
       <li className="card">
         <span className="card__name">{name}</span>
-        <span className="card__description">{description}</span>
+        <div className="card__description">
+          <div className="card__description-line">ID: {id ?? '—'}</div>
+          <div className="card__description-line">URL: {url}</div>
+        </div>
       </li>
     );
   }
