@@ -32,6 +32,7 @@ class Search extends Component<SearchProps, SearchState> {
           className="search__input"
           type="text"
           placeholder="Search by character name…"
+          aria-label="Search by character name"
           value={this.state.inputValue}
           onChange={this.handleChange}
           onKeyDown={this.handleKeyDown}

@@ -4,9 +4,9 @@ import Main from './Main';
 
 describe('Main', () => {
   it('renders spinner when loading', () => {
-    const { container } = render(<Main items={[]} loading error={null} />);
+    render(<Main items={[]} loading error={null} />);
 
-    expect(container.querySelector('.spinner-overlay')).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument();
   });
 
   it('renders error when not loading and error exists', () => {

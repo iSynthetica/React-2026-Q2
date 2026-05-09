@@ -32,7 +32,7 @@ describe('Search', () => {
     const onSearch = vi.fn();
     render(<Search initialTerm="" onSearch={onSearch} />);
 
-    const input = screen.getByPlaceholderText('Search by character name…');
+    const input = screen.getByRole('textbox', { name: 'Search by character name' });
     await user.type(input, '  Spock  ');
     await user.click(screen.getByRole('button', { name: 'Search' }));
 
@@ -44,7 +44,7 @@ describe('Search', () => {
     const onSearch = vi.fn();
     render(<Search initialTerm="" onSearch={onSearch} />);
 
-    const input = screen.getByPlaceholderText('Search by character name…');
+    const input = screen.getByRole('textbox', { name: 'Search by character name' });
     await user.type(input, '  Uhura  {enter}');
 
     expect(onSearch).toHaveBeenCalledWith('Uhura');
@@ -55,7 +55,7 @@ describe('Search', () => {
     const onSearch = vi.fn();
     render(<Search initialTerm="Spock" onSearch={onSearch} />);
 
-    const input = screen.getByPlaceholderText('Search by character name…');
+    const input = screen.getByRole('textbox', { name: 'Search by character name' });
     await user.clear(input);
     await user.type(input, '  Spock  ');
     await user.click(screen.getByRole('button', { name: 'Search' }));
