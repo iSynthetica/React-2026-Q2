@@ -9,7 +9,6 @@ vi.mock('./services/api', () => ({
   fetchCharacters: vi.fn(),
 }));
 
-// Keep App tests focused on App state/data flow.
 vi.mock('./components/Header/Header', () => ({
   default: ({
     initialTerm,
@@ -88,7 +87,6 @@ describe('App', () => {
 
     render(<App />);
 
-    // loading starts immediately
     expect(screen.getByTestId('main-loading')).toHaveTextContent('true');
     expect(screen.getByTestId('header-term')).toHaveTextContent('Kirk');
 
@@ -126,14 +124,13 @@ describe('App', () => {
 
   it('persists trimmed term and fetches when search is triggered', async () => {
     mockedFetchCharacters
-      .mockResolvedValueOnce([]) // initial mount fetch
+      .mockResolvedValueOnce([])
       .mockResolvedValueOnce([
         { uid: '2', name: 'Spock', description: 'Desc' },
-      ]); // search fetch
+      ]);
 
     render(<App />);
 
-    // flush initial fetch
     await waitFor(() => {
       expect(mockedFetchCharacters).toHaveBeenCalledTimes(1);
     });
