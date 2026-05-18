@@ -11,8 +11,52 @@
   gap: 16px;
 }
 
+.header__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
 .header__title {
-  margin-top: 0;
+  margin: 0;
   font-size: 1.5rem;
   color: #2c3e50;
+}
+
+.header__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.header__nav-link {
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.header__nav-link:hover {
+  background: var(--accent-bg);
+  color: var(--text-h);
+}
+
+.header__nav-link--active {
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+@media (prefers-color-scheme: dark) {
+  .header {
+    background: var(--code-bg);
+  }
+
+  .header__title {
+    color: var(--text-h);
+  }
 }

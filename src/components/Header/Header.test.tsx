@@ -1,19 +1,45 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import Header from './Header';
+
+function renderHeader(
+  props: { initialTerm?: string; onSearch?: (term: string) => void } = {}
+) {
+  const { initialTerm = '', onSearch = () => {} } = props;
+
+  return render(
+    <MemoryRouter>
+      <Header initialTerm={initialTerm} onSearch={onSearch} />
+    </MemoryRouter>
+  );
+}
 
 describe('Header', () => {
   it('renders page title', () => {
-    render(<Header initialTerm="" onSearch={() => {}} />);
+    renderHeader();
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Star Trek characters (STAPI)'
     );
   });
 
+  it('renders navigation links to home and about', () => {
+    renderHeader();
+
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute(
+      'href',
+      '/'
+    );
+    expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute(
+      'href',
+      '/about'
+    );
+  });
+
   it('passes initial term to search input', () => {
-    render(<Header initialTerm="Spock" onSearch={() => {}} />);
+    renderHeader({ initialTerm: 'Spock' });
 
     expect(
       screen.getByRole('textbox', { name: 'Search by character name' })
@@ -24,7 +50,7 @@ describe('Header', () => {
     const onSearch = vi.fn();
     const user = userEvent.setup();
 
-    render(<Header initialTerm="" onSearch={onSearch} />);
+    renderHeader({ onSearch });
 
     const input = screen.getByRole('textbox', {
       name: 'Search by character name',

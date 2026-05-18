@@ -5,3 +5,27 @@
   padding: 24px 16px;
   text-align: left;
 }
+
+.not-found-page__code {
+  margin: 0 0 8px;
+  font-size: 4rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--accent);
+  font-family: var(--heading);
+}
+
+.not-found-page__message {
+  margin: 16px 0 24px;
+  line-height: 1.5;
+}
+
+.not-found-page__link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.not-found-page__link:hover {
+  text-decoration-thickness: 2px;
+}
