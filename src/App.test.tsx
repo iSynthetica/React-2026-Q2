@@ -1,9 +1,30 @@
 import { describe, it, expect, vi, beforeEach, afterEach, beforeAll } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import App from './App';
 import { fetchCharacters } from './services/api';
-import type { CharacterListItem } from './types';
+import type { CharacterListItem, FetchCharactersResult } from './types';
+
+const defaultPage: FetchCharactersResult['page'] = {
+  pageNumber: 0,
+  totalPages: 1,
+};
+
+function mockFetchResult(
+  items: CharacterListItem[],
+  page: FetchCharactersResult['page'] = defaultPage
+): FetchCharactersResult {
+  return { items, page };
+}
+
+function renderApp(): ReturnType<typeof render> {
+  return render(
+    <MemoryRouter initialEntries={['/?page=1']}>
+      <App />
+    </MemoryRouter>
+  );
+}
 
 vi.mock('./services/api', () => ({
   fetchCharacters: vi.fn(),
@@ -83,26 +104,26 @@ describe('App', () => {
 
   it('reads initial term from localStorage and fetches on mount', async () => {
     localStorageMock.getItem.mockReturnValue('  Kirk  ');
-    mockedFetchCharacters.mockResolvedValueOnce([]);
+    mockedFetchCharacters.mockResolvedValueOnce(mockFetchResult([]));
 
-    render(<App />);
+    renderApp();
 
     expect(screen.getByTestId('main-loading')).toHaveTextContent('true');
     expect(screen.getByTestId('header-term')).toHaveTextContent('Kirk');
 
     await waitFor(() => {
-      expect(mockedFetchCharacters).toHaveBeenCalledWith('Kirk');
+      expect(mockedFetchCharacters).toHaveBeenCalledWith('Kirk', 0);
     });
 
     expect(screen.getByTestId('main-loading')).toHaveTextContent('false');
   });
 
   it('updates items after successful fetch', async () => {
-    mockedFetchCharacters.mockResolvedValueOnce([
-      { uid: '1', name: 'Spock', description: 'Vulcan' },
-    ]);
+    mockedFetchCharacters.mockResolvedValueOnce(
+      mockFetchResult([{ uid: '1', name: 'Spock', description: 'Vulcan' }])
+    );
 
-    render(<App />);
+    renderApp();
 
     await waitFor(() => {
       expect(screen.getByTestId('main-count')).toHaveTextContent('1');
@@ -113,7 +134,7 @@ describe('App', () => {
   it('shows error and clears items on failed fetch', async () => {
     mockedFetchCharacters.mockRejectedValueOnce(new Error('API failed'));
 
-    render(<App />);
+    renderApp();
 
     await waitFor(() => {
       expect(screen.getByTestId('main-error')).toHaveTextContent('API failed');
@@ -124,12 +145,12 @@ describe('App', () => {
 
   it('persists trimmed term and fetches when search is triggered', async () => {
     mockedFetchCharacters
-      .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([
-        { uid: '2', name: 'Spock', description: 'Desc' },
-      ]);
+      .mockResolvedValueOnce(mockFetchResult([]))
+      .mockResolvedValueOnce(
+        mockFetchResult([{ uid: '2', name: 'Spock', description: 'Desc' }])
+      );
 
-    render(<App />);
+    renderApp();
 
     await waitFor(() => {
       expect(mockedFetchCharacters).toHaveBeenCalledTimes(1);
@@ -142,7 +163,7 @@ describe('App', () => {
         'searchTerm',
         'Spock'
       );
-      expect(mockedFetchCharacters).toHaveBeenLastCalledWith('Spock');
+      expect(mockedFetchCharacters).toHaveBeenLastCalledWith('Spock', 0);
       expect(screen.getByTestId('header-term')).toHaveTextContent('Spock');
     });
   });

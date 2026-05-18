@@ -25,3 +25,16 @@ export function pageToApi(page: number): number {
 export function apiToPage(apiPage: number): number {
   return apiPage + 1;
 }
+
+export function setPageInSearchParams(
+  prev: URLSearchParams,
+  page: number,
+  options?: { clearDetails?: boolean }
+): URLSearchParams {
+  const next = new URLSearchParams(prev);
+  next.set(PAGE_PARAM, String(page));
+  if (options?.clearDetails) {
+    next.delete(DETAILS_PARAM);
+  }
+  return next;
+}

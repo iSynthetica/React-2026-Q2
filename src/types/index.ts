@@ -12,8 +12,23 @@ export interface StapiCharacter {
   alternateReality?: boolean;
 }
 
+export interface StapiPageMeta {
+  pageNumber: number;
+  pageSize: number;
+  totalPages: number;
+}
+
 export interface CharacterSearchResponse {
   characters?: StapiCharacter[];
+  page?: StapiPageMeta;
+}
+
+export interface FetchCharactersResult {
+  items: CharacterListItem[];
+  page: {
+    pageNumber: number;
+    totalPages: number;
+  };
 }
 
 export interface CharacterListItem {

@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { fetchCharacters } from './api';
 
+const emptyPage = { pageNumber: 0, pageSize: 20, totalPages: 1 };
+
 describe('fetchCharacters', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
@@ -13,21 +15,23 @@ describe('fetchCharacters', () => {
   it('uses GET when search term is empty', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
       ok: true,
-      json: async () => ({ characters: [] }),
+      json: async () => ({ characters: [], page: emptyPage }),
     } as Response);
 
-    await fetchCharacters('   ');
+    const result = await fetchCharacters('   ');
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, options] = fetchMock.mock.calls[0];
     expect(String(url)).toContain('/character/search?pageNumber=0&pageSize=20');
     expect((options as RequestInit).method).toBe('GET');
+    expect(result.items).toEqual([]);
+    expect(result.page.totalPages).toBe(1);
   });
 
   it('uses POST with trimmed name when search term exists', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
       ok: true,
-      json: async () => ({ characters: [] }),
+      json: async () => ({ characters: [], page: emptyPage }),
     } as Response);
 
     await fetchCharacters('  Spock  ');
@@ -42,6 +46,22 @@ describe('fetchCharacters', () => {
 
     const body = req.body as URLSearchParams;
     expect(body.get('name')).toBe('Spock');
+  });
+
+  it('passes pageNumber in query string', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        characters: [],
+        page: { pageNumber: 2, pageSize: 20, totalPages: 10 },
+      }),
+    } as Response);
+
+    const result = await fetchCharacters('', 2);
+
+    const [url] = fetchMock.mock.calls[0];
+    expect(String(url)).toContain('pageNumber=2');
+    expect(result.page).toEqual({ pageNumber: 2, totalPages: 10 });
   });
 
   it('throws with status code when response is not ok', async () => {
@@ -69,18 +89,21 @@ describe('fetchCharacters', () => {
             deceased: false,
           },
         ],
+        page: emptyPage,
       }),
     } as Response);
 
     const result = await fetchCharacters('Spock');
 
-    expect(result).toEqual([
+    expect(result.items).toEqual([
       {
         uid: 'abc',
         name: 'Spock',
         description: 'Gender: Male · b. 2230 · Born: Vulcan',
       },
     ]);
+    expect(result.page.pageNumber).toBe(0);
+    expect(result.page.totalPages).toBe(1);
   });
 
   it('returns fallback description when no details exist', async () => {
@@ -88,11 +111,14 @@ describe('fetchCharacters', () => {
       ok: true,
       json: async () => ({
         characters: [{ uid: 'x1', name: 'Unknown' }],
+        page: emptyPage,
       }),
     } as Response);
 
     const result = await fetchCharacters('Unknown');
 
-    expect(result[0].description).toBe('No additional details in this record.');
+    expect(result.items[0].description).toBe(
+      'No additional details in this record.'
+    );
   });
 });

@@ -1,6 +1,7 @@
 import {
   type CharacterListItem,
   type CharacterSearchResponse,
+  type FetchCharactersResult,
   type StapiCharacter,
 } from '../types';
 
@@ -33,18 +34,34 @@ function toListItems(characters: StapiCharacter[]): CharacterListItem[] {
   }));
 }
 
-function searchQuery(): string {
+function searchQuery(pageNumber: number): string {
   const q = new URLSearchParams({
-    pageNumber: '0',
+    pageNumber: String(pageNumber),
     pageSize: String(PAGE_SIZE),
   });
   return q.toString();
 }
 
+function parsePageMeta(
+  data: CharacterSearchResponse,
+  requestedPageNumber: number
+): FetchCharactersResult['page'] {
+  const apiPageNumber = data.page?.pageNumber ?? requestedPageNumber;
+  const totalPages = Math.max(1, data.page?.totalPages ?? 1);
+
+  return {
+    pageNumber: apiPageNumber,
+    totalPages,
+  };
+}
+
 export async function fetchCharacters(
-  searchTerm: string
-): Promise<CharacterListItem[]> {
-  const query = searchQuery();
+  searchTerm: string,
+  pageNumber = 0
+): Promise<FetchCharactersResult> {
+  const safePage =
+    Number.isFinite(pageNumber) && pageNumber >= 0 ? Math.floor(pageNumber) : 0;
+  const query = searchQuery(safePage);
   const trimmed = searchTerm.trim();
 
   const response = trimmed
@@ -64,5 +81,8 @@ export async function fetchCharacters(
   const data: CharacterSearchResponse = await response.json();
   const characters = Array.isArray(data.characters) ? data.characters : [];
 
-  return toListItems(characters);
+  return {
+    items: toListItems(characters),
+    page: parsePageMeta(data, safePage),
+  };
 }
