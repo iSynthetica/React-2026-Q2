@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { fetchCharacters } from './api';
+import { fetchCharacters, fetchCharacterByUid } from './api';
 
 const emptyPage = { pageNumber: 0, pageSize: 20, totalPages: 1 };
 
@@ -119,6 +119,69 @@ describe('fetchCharacters', () => {
 
     expect(result.items[0].description).toBe(
       'No additional details in this record.'
+    );
+  });
+});
+
+describe('fetchCharacterByUid', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('requests character by uid', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        character: {
+          uid: 'CHMA0000215045',
+          name: '0413 Theta',
+          performers: [{ uid: 'p1', name: 'Actor' }],
+          episodes: [{ uid: 'e1', title: 'Crossover' }],
+          occupations: [{ uid: 'o1', name: 'Miner' }],
+        },
+      }),
+    } as Response);
+
+    const result = await fetchCharacterByUid('CHMA0000215045');
+
+    const [url] = fetchMock.mock.calls[0];
+    expect(String(url)).toContain('/v1/rest/character?');
+    expect(String(url)).toContain('uid=CHMA0000215045');
+    expect(result.name).toBe('0413 Theta');
+    expect(result.performerCount).toBe(1);
+    expect(result.episodeCount).toBe(1);
+    expect(result.occupationNames).toEqual(['Miner']);
+  });
+
+  it('throws when response is not ok', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: false,
+      status: 500,
+    } as Response);
+
+    await expect(fetchCharacterByUid('CHMA0000215045')).rejects.toThrow(
+      'Error 500: Failed to load character'
+    );
+  });
+
+  it('throws when character is missing in payload', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({}),
+    } as Response);
+
+    await expect(fetchCharacterByUid('CHMA0000215045')).rejects.toThrow(
+      'Error 404: Character not found'
+    );
+  });
+
+  it('throws when uid is empty', async () => {
+    await expect(fetchCharacterByUid('   ')).rejects.toThrow(
+      'Error 400: Character id is required'
     );
   });
 });

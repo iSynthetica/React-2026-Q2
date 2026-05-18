@@ -38,3 +38,20 @@ export function setPageInSearchParams(
   }
   return next;
 }
+
+export function setDetailsInSearchParams(
+  prev: URLSearchParams,
+  detailsId: string
+): URLSearchParams {
+  const next = new URLSearchParams(prev);
+  next.set(DETAILS_PARAM, detailsId);
+  return next;
+}
+
+export function clearDetailsInSearchParams(
+  prev: URLSearchParams
+): URLSearchParams {
+  const next = new URLSearchParams(prev);
+  next.delete(DETAILS_PARAM);
+  return next;
+}

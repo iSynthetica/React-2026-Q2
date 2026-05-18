@@ -1,8 +1,11 @@
 import {
+  type CharacterDetail,
+  type CharacterDetailResponse,
   type CharacterListItem,
   type CharacterSearchResponse,
   type FetchCharactersResult,
   type StapiCharacter,
+  type StapiCharacterDetail,
 } from '../types';
 
 const PAGE_SIZE = 20;
@@ -10,6 +13,8 @@ const PAGE_SIZE = 20;
 const API_BASE = 'https://stapi.co/api';
 
 const SEARCH_URL = `${API_BASE}/v1/rest/character/search`;
+
+const CHARACTER_URL = `${API_BASE}/v1/rest/character`;
 
 function buildCharacterDescription(c: StapiCharacter): string {
   const parts: string[] = [];
@@ -32,6 +37,21 @@ function toListItems(characters: StapiCharacter[]): CharacterListItem[] {
     name: c.name,
     description: buildCharacterDescription(c),
   }));
+}
+
+function toCharacterDetail(c: StapiCharacterDetail): CharacterDetail {
+  const performers = Array.isArray(c.performers) ? c.performers : [];
+  const episodes = Array.isArray(c.episodes) ? c.episodes : [];
+  const occupations = Array.isArray(c.occupations) ? c.occupations : [];
+
+  return {
+    uid: c.uid,
+    name: c.name,
+    description: buildCharacterDescription(c),
+    performerCount: performers.length,
+    episodeCount: episodes.length,
+    occupationNames: occupations.map((o) => o.name).filter(Boolean),
+  };
 }
 
 function searchQuery(pageNumber: number): string {
@@ -85,4 +105,29 @@ export async function fetchCharacters(
     items: toListItems(characters),
     page: parsePageMeta(data, safePage),
   };
+}
+
+export async function fetchCharacterByUid(
+  uid: string
+): Promise<CharacterDetail> {
+  const trimmed = uid.trim();
+  if (!trimmed) {
+    throw new Error('Error 400: Character id is required');
+  }
+
+  const query = new URLSearchParams({ uid: trimmed });
+  const response = await fetch(`${CHARACTER_URL}?${query.toString()}`);
+
+  if (!response.ok) {
+    throw new Error(`Error ${response.status}: Failed to load character`);
+  }
+
+  const data: CharacterDetailResponse = await response.json();
+  const character = data.character;
+
+  if (!character?.uid) {
+    throw new Error('Error 404: Character not found');
+  }
+
+  return toCharacterDetail(character);
 }

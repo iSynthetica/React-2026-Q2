@@ -1,16 +1,34 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import Main from './Main';
 
+const noop = (): void => {};
+
 describe('Main', () => {
   it('renders spinner when loading', () => {
-    render(<Main items={[]} loading error={null} />);
+    render(
+      <Main
+        items={[]}
+        loading
+        error={null}
+        selectedUid={null}
+        onSelectCharacter={noop}
+      />
+    );
 
     expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument();
   });
 
   it('renders error when not loading and error exists', () => {
-    render(<Main items={[]} loading={false} error="Failed to load" />);
+    render(
+      <Main
+        items={[]}
+        loading={false}
+        error="Failed to load"
+        selectedUid={null}
+        onSelectCharacter={noop}
+      />
+    );
 
     expect(screen.getByText('Failed to load')).toBeInTheDocument();
   });
@@ -23,6 +41,8 @@ describe('Main', () => {
         ]}
         loading={false}
         error={null}
+        selectedUid={null}
+        onSelectCharacter={noop}
       />
     );
 
@@ -31,8 +51,36 @@ describe('Main', () => {
   });
 
   it('renders empty-state message when no items', () => {
-    render(<Main items={[]} loading={false} error={null} />);
+    render(
+      <Main
+        items={[]}
+        loading={false}
+        error={null}
+        selectedUid={null}
+        onSelectCharacter={noop}
+      />
+    );
 
     expect(screen.getByText('No results found')).toBeInTheDocument();
+  });
+
+  it('calls onCloseDetails when clicking main background', () => {
+    const onCloseDetails = vi.fn();
+
+    render(
+      <Main
+        items={[]}
+        loading={false}
+        error={null}
+        selectedUid={null}
+        onSelectCharacter={noop}
+        onCloseDetails={onCloseDetails}
+      />
+    );
+
+    const main = screen.getByRole('main');
+    main.click();
+
+    expect(onCloseDetails).toHaveBeenCalledTimes(1);
   });
 });

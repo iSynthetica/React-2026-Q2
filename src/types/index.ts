@@ -1,4 +1,3 @@
-/** Raw character shape from STAPI search (subset used for display). */
 export interface StapiCharacter {
   uid: string;
   name: string;
@@ -44,10 +43,48 @@ export interface SearchProps {
 
 export interface CardListProps {
   items: CharacterListItem[];
+  selectedUid: string | null;
+  onSelect: (uid: string) => void;
 }
 
 export interface CardProps {
   name: string;
   uid: string;
   description: string;
+  isSelected?: boolean;
+  onSelect: (uid: string) => void;
+}
+
+export interface StapiPerformer {
+  uid: string;
+  name: string;
+}
+
+export interface StapiEpisode {
+  uid: string;
+  title: string;
+}
+
+export interface StapiOccupation {
+  uid: string;
+  name: string;
+}
+
+export interface StapiCharacterDetail extends StapiCharacter {
+  performers?: StapiPerformer[];
+  episodes?: StapiEpisode[];
+  occupations?: StapiOccupation[];
+}
+
+export interface CharacterDetailResponse {
+  character?: StapiCharacterDetail;
+}
+
+export interface CharacterDetail {
+  uid: string;
+  name: string;
+  description: string;
+  performerCount: number;
+  episodeCount: number;
+  occupationNames: string[];
 }

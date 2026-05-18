@@ -2,7 +2,7 @@ import { type CardListProps } from '../../types';
 import Card from '../Card/Card';
 import './CardList.css';
 
-function CardList({ items }: CardListProps) {
+function CardList({ items, selectedUid, onSelect }: CardListProps) {
   if (items.length === 0) {
     return <p className="card-list__empty">No results found</p>;
   }
@@ -15,6 +15,8 @@ function CardList({ items }: CardListProps) {
           name={item.name}
           uid={item.uid}
           description={item.description}
+          isSelected={item.uid === selectedUid}
+          onSelect={onSelect}
         />
       ))}
     </ul>

@@ -5,10 +5,12 @@ import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { type CharacterListItem } from '../../types';
 import {
   apiToPage,
+  clearDetailsInSearchParams,
   getDetailsIdFromSearchParams,
   getPageFromSearchParams,
   PAGE_PARAM,
   pageToApi,
+  setDetailsInSearchParams,
   setPageInSearchParams,
 } from '../../utils/searchParams';
 import Header from '../../components/Header/Header';
@@ -122,11 +124,30 @@ function HomeLayout() {
     );
   };
 
+  const handleSelectCharacter = (uid: string): void => {
+    setSearchParams((prev) => setDetailsInSearchParams(prev, uid), {
+      replace: true,
+    });
+  };
+
+  const handleCloseDetails = (): void => {
+    setSearchParams((prev) => clearDetailsInSearchParams(prev), {
+      replace: true,
+    });
+  };
+
   return (
     <div className={`home-layout ${isSplitView ? 'home-layout--split' : ''}`}>
       <div className="home-layout__list app">
         <Header initialTerm={searchTerm} onSearch={handleSearch} />
-        <Main items={items} loading={loading} error={error} />
+        <Main
+          items={items}
+          loading={loading}
+          error={error}
+          selectedUid={detailsId}
+          onSelectCharacter={handleSelectCharacter}
+          onCloseDetails={detailsId ? handleCloseDetails : undefined}
+        />
         {!loading && !error && (
           <Pagination
             currentPage={currentPage}
