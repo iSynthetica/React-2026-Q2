@@ -1,0 +1,7 @@
+.about-page {
+  box-sizing: border-box;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  text-align: left;
+}
