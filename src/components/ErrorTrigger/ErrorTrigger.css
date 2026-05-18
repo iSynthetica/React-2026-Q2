@@ -1,0 +1,22 @@
+.error-trigger {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 8px;
+}
+
+.error-trigger__btn {
+  padding: 8px 16px;
+  background: #e74c3c;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.error-trigger__btn:hover {
+  background: #c0392b;
+}
