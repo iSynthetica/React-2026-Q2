@@ -1,48 +1,44 @@
-import { Component } from 'react';
-import { type SearchProps, type SearchState } from '../../types';
+import { useState } from 'react';
+import { type SearchProps } from '../../types';
 import './Search.css';
 
-class Search extends Component<SearchProps, SearchState> {
-  state: SearchState = {
-    inputValue: this.props.initialTerm,
+function Search({ initialTerm, onSearch }: SearchProps) {
+  const [inputValue, setInputValue] = useState(initialTerm);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
+    setInputValue(e.target.value);
   };
 
-  handleChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    this.setState({ inputValue: e.target.value });
-  };
-
-  handleSearch = (): void => {
-    const trimmed = this.state.inputValue.trim();
-    this.setState({ inputValue: trimmed });
-    const prev = this.props.initialTerm.trim();
+  const handleSearch = (): void => {
+    const trimmed = inputValue.trim();
+    setInputValue(trimmed);
+    const prev = initialTerm.trim();
     if (trimmed === prev) return;
-    this.props.onSearch(trimmed);
+    onSearch(trimmed);
   };
 
-  handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>): void => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>): void => {
     if (e.key === 'Enter') {
-      this.handleSearch();
+      handleSearch();
     }
   };
 
-  render() {
-    return (
-      <div className="search">
-        <input
-          className="search__input"
-          type="text"
-          placeholder="Search by character name…"
-          aria-label="Search by character name"
-          value={this.state.inputValue}
-          onChange={this.handleChange}
-          onKeyDown={this.handleKeyDown}
-        />
-        <button className="search__btn" onClick={this.handleSearch}>
-          Search
-        </button>
-      </div>
-    );
-  }
-}
+  return (
+    <div className="search">
+      <input
+        className="search__input"
+        type="text"
+        placeholder="Search by character name…"
+        aria-label="Search by character name"
+        value={inputValue}
+        onChange={handleChange}
+        onKeyDown={handleKeyDown}
+      />
 
+      <button className="search__btn" onClick={handleSearch}>
+        Search
+      </button>
+    </div>
+  );
+}
 export default Search;

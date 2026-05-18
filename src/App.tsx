@@ -1,6 +1,7 @@
-import { Component } from 'react';
+import { useEffect, useState } from 'react';
 import { fetchCharacters } from './services/api';
-import { type AppState, type CharacterListItem } from './types';
+import { useLocalStorage } from './hooks/useLocalStorage';
+import { type CharacterListItem } from './types';
 import Header from './components/Header/Header';
 import Main from './components/Main/Main';
 import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary';
@@ -16,52 +17,60 @@ function delay(ms: number): Promise<void> {
   });
 }
 
-class App extends Component<object, AppState> {
-  state: AppState = {
-    items: [],
-    loading: false,
-    error: null,
-    searchTerm: (localStorage.getItem(LS_KEY) ?? '').trim(),
-  };
+function App() {
+  const [searchTerm, setSearchTerm] = useLocalStorage(LS_KEY, '');
+  const [items, setItems] = useState<CharacterListItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  componentDidMount(): void {
-    this.fetchData(this.state.searchTerm);
-  }
+  useEffect(() => {
+    let cancelled = false;
 
-  fetchData = async (term: string): Promise<void> => {
-    this.setState({ loading: true, error: null });
+    const load = async (): Promise<void> => {
+      try {
+        await delay(LOADING_SIMULATION_MS);
+        if (cancelled) return;
 
-    try {
-      await delay(LOADING_SIMULATION_MS);
-      const items: CharacterListItem[] = await fetchCharacters(term);
-      this.setState({ items, loading: false });
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'Something went wrong';
-      this.setState({ error: message, loading: false, items: [] });
-    }
-  };
+        const nextItems = await fetchCharacters(searchTerm);
+        if (cancelled) return;
 
-  handleSearch = (term: string): void => {
+        setItems(nextItems);
+        setError(null);
+        setLoading(false);
+      } catch (err) {
+        if (cancelled) return;
+
+        const message =
+          err instanceof Error ? err.message : 'Something went wrong';
+        setError(message);
+        setItems([]);
+        setLoading(false);
+      }
+    };
+
+    void load();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [searchTerm]);
+
+  const handleSearch = (term: string): void => {
     const trimmed = term.trim();
-    localStorage.setItem(LS_KEY, trimmed);
-    this.setState({ searchTerm: trimmed });
-    this.fetchData(trimmed);
+    setLoading(true);
+    setError(null);
+    setSearchTerm(trimmed);
   };
 
-  render() {
-    const { items, loading, error, searchTerm } = this.state;
-
-    return (
-      <div className="app">
-        <ErrorBoundary>
-          <Header initialTerm={searchTerm} onSearch={this.handleSearch} />
-          <Main items={items} loading={loading} error={error} />
-          <ErrorTrigger />
-        </ErrorBoundary>
-      </div>
-    );
-  }
+  return (
+    <div className="app">
+      <ErrorBoundary>
+        <Header initialTerm={searchTerm} onSearch={handleSearch} />
+        <Main items={items} loading={loading} error={error} />
+        <ErrorTrigger />
+      </ErrorBoundary>
+    </div>
+  );
 }
 
 export default App;

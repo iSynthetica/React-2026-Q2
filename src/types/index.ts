@@ -22,20 +22,9 @@ export interface CharacterListItem {
   description: string;
 }
 
-export interface AppState {
-  items: CharacterListItem[];
-  loading: boolean;
-  error: string | null;
-  searchTerm: string;
-}
-
 export interface SearchProps {
   initialTerm: string;
   onSearch: (term: string) => void;
-}
-
-export interface SearchState {
-  inputValue: string;
 }
 
 export interface CardListProps {

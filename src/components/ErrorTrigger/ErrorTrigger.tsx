@@ -1,32 +1,24 @@
-import { Component } from 'react';
+import { useState } from 'react';
 import './ErrorTrigger.css';
 
-interface State {
-  shouldThrow: boolean;
-}
+function ErrorTrigger() {
+  const [shouldThrow, setShouldThrow] = useState(false);
 
-class ErrorTrigger extends Component<object, State> {
-  state: State = {
-    shouldThrow: false,
-  };
-
-  handleClick = (): void => {
-    this.setState({ shouldThrow: true });
-  };
-
-  render() {
-    if (this.state.shouldThrow) {
-      throw new Error('Test error triggered by user');
-    }
-
-    return (
-      <div className="error-trigger">
-        <button className="error-trigger__btn" onClick={this.handleClick}>
-          Trigger Error
-        </button>
-      </div>
-    );
+  if (shouldThrow) {
+    throw new Error('Test error triggered by user');
   }
+
+  return (
+    <div className="error-trigger">
+      <button
+        type="button"
+        className="error-trigger__btn"
+        onClick={() => setShouldThrow(true)}
+      >
+        Trigger Error
+      </button>
+    </div>
+  );
 }
 
 export default ErrorTrigger;
