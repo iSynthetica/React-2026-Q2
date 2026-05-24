@@ -17,6 +17,7 @@ import Header from '../../components/Header/Header';
 import Main from '../../components/Main/Main';
 import Pagination from '../../components/Pagination/Pagination';
 import ErrorTrigger from '../../components/ErrorTrigger/ErrorTrigger';
+import SelectedItemsFlyout from '../../components/SelectedItemsFlyout/SelectedItemsFlyout';
 import '../../App.css';
 import './HomeLayout.css';
 
@@ -155,6 +156,7 @@ function HomeLayout() {
             onPageChange={handlePageChange}
           />
         )}
+        <SelectedItemsFlyout />
         <ErrorTrigger />
       </div>
       <div className="home-layout__detail">
