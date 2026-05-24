@@ -43,16 +43,15 @@ export interface SearchProps {
 
 export interface CardListProps {
   items: CharacterListItem[];
-  selectedUid: string | null;
-  onSelect: (uid: string) => void;
+  detailsId: string | null;
+  onOpenDetails: (uid: string) => void;
 }
-
 export interface CardProps {
   name: string;
   uid: string;
   description: string;
-  isSelected?: boolean;
-  onSelect: (uid: string) => void;
+  isActiveDetails?: boolean;
+  onOpenDetails: (uid: string) => void;
 }
 
 export interface StapiPerformer {

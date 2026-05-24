@@ -11,8 +11,8 @@ describe('Main', () => {
         items={[]}
         loading
         error={null}
-        selectedUid={null}
-        onSelectCharacter={noop}
+        detailsId={null}
+        onOpenDetails={noop}
       />
     );
 
@@ -25,8 +25,8 @@ describe('Main', () => {
         items={[]}
         loading={false}
         error="Failed to load"
-        selectedUid={null}
-        onSelectCharacter={noop}
+        detailsId={null}
+        onOpenDetails={noop}
       />
     );
 
@@ -41,13 +41,16 @@ describe('Main', () => {
         ]}
         loading={false}
         error={null}
-        selectedUid={null}
-        onSelectCharacter={noop}
+        detailsId={null}
+        onOpenDetails={noop}
       />
     );
 
     expect(screen.getByText('Spock')).toBeInTheDocument();
     expect(screen.getByText('UID: 1')).toBeInTheDocument();
+    expect(
+      screen.getByRole('checkbox', { name: 'Select Spock' })
+    ).toBeInTheDocument();
   });
 
   it('renders empty-state message when no items', () => {
@@ -56,8 +59,8 @@ describe('Main', () => {
         items={[]}
         loading={false}
         error={null}
-        selectedUid={null}
-        onSelectCharacter={noop}
+        detailsId={null}
+        onOpenDetails={noop}
       />
     );
 
@@ -72,8 +75,8 @@ describe('Main', () => {
         items={[]}
         loading={false}
         error={null}
-        selectedUid={null}
-        onSelectCharacter={noop}
+        detailsId={null}
+        onOpenDetails={noop}
         onCloseDetails={onCloseDetails}
       />
     );

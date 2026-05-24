@@ -124,7 +124,7 @@ function HomeLayout() {
     );
   };
 
-  const handleSelectCharacter = (uid: string): void => {
+  const handleOpenDetails = (uid: string): void => {
     setSearchParams((prev) => setDetailsInSearchParams(prev, uid), {
       replace: true,
     });
@@ -144,8 +144,8 @@ function HomeLayout() {
           items={items}
           loading={loading}
           error={error}
-          selectedUid={detailsId}
-          onSelectCharacter={handleSelectCharacter}
+          detailsId={detailsId}
+          onOpenDetails={handleOpenDetails}
           onCloseDetails={detailsId ? handleCloseDetails : undefined}
         />
         {!loading && !error && (
