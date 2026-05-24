@@ -23,6 +23,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
+  position: relative;
 }
 
 .home-layout__detail {
@@ -40,4 +41,8 @@
 
 .home-layout--split .home-layout__detail {
   overflow-y: auto;
+}
+
+.home-layout__list .main {
+  padding-bottom: 8px;
 }

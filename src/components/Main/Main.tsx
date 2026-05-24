@@ -7,8 +7,8 @@ interface MainProps {
   items: CharacterListItem[];
   loading: boolean;
   error: string | null;
-  selectedUid: string | null;
-  onSelectCharacter: (uid: string) => void;
+  detailsId: string | null;
+  onOpenDetails: (uid: string) => void;
   onCloseDetails?: () => void;
 }
 
@@ -16,8 +16,8 @@ function Main({
   items,
   loading,
   error,
-  selectedUid,
-  onSelectCharacter,
+  detailsId,
+  onOpenDetails,
   onCloseDetails,
 }: MainProps) {
   return (
@@ -34,8 +34,8 @@ function Main({
       {!loading && !error && (
         <CardList
           items={items}
-          selectedUid={selectedUid}
-          onSelect={onSelectCharacter}
+          detailsId={detailsId}
+          onOpenDetails={onOpenDetails}
         />
       )}
     </main>

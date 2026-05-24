@@ -4,9 +4,9 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--surface);
   border-radius: 8px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--panel-shadow);
   padding: 16px;
   position: relative;
 }
@@ -48,7 +48,7 @@
 .character-details__uid {
   margin: 0 0 12px;
   font-size: 0.85rem;
-  color: #7f8c8d;
+  color: var(--card-muted);
   word-break: break-all;
 }
 
@@ -63,6 +63,6 @@
 }
 
 .character-details__error {
-  color: #c0392b;
+  color: var(--error);
   margin: 0 0 12px;
 }

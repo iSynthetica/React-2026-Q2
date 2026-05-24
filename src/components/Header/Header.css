@@ -2,10 +2,12 @@
   flex-shrink: 0;
   box-sizing: border-box;
   width: 100%;
-  background: #fff;
+  background: var(--surface);
+  color: var(--text);
   padding: 20px;
   border-radius: 8px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--border);
+  box-shadow: var(--panel-shadow);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -22,7 +24,8 @@
 .header__title {
   margin: 0;
   font-size: 1.5rem;
-  color: #2c3e50;
+  line-height: 1.2;
+  color: var(--text-h);
 }
 
 .header__nav {
@@ -49,14 +52,4 @@
   background: var(--accent-bg);
   color: var(--accent);
   font-weight: 500;
-}
-
-@media (prefers-color-scheme: dark) {
-  .header {
-    background: var(--code-bg);
-  }
-
-  .header__title {
-    color: var(--text-h);
-  }
 }

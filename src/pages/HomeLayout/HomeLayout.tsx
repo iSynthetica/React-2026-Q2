@@ -17,6 +17,7 @@ import Header from '../../components/Header/Header';
 import Main from '../../components/Main/Main';
 import Pagination from '../../components/Pagination/Pagination';
 import ErrorTrigger from '../../components/ErrorTrigger/ErrorTrigger';
+import SelectedItemsFlyout from '../../components/SelectedItemsFlyout/SelectedItemsFlyout';
 import '../../App.css';
 import './HomeLayout.css';
 
@@ -124,7 +125,7 @@ function HomeLayout() {
     );
   };
 
-  const handleSelectCharacter = (uid: string): void => {
+  const handleOpenDetails = (uid: string): void => {
     setSearchParams((prev) => setDetailsInSearchParams(prev, uid), {
       replace: true,
     });
@@ -144,8 +145,8 @@ function HomeLayout() {
           items={items}
           loading={loading}
           error={error}
-          selectedUid={detailsId}
-          onSelectCharacter={handleSelectCharacter}
+          detailsId={detailsId}
+          onOpenDetails={handleOpenDetails}
           onCloseDetails={detailsId ? handleCloseDetails : undefined}
         />
         {!loading && !error && (
@@ -155,6 +156,7 @@ function HomeLayout() {
             onPageChange={handlePageChange}
           />
         )}
+        <SelectedItemsFlyout />
         <ErrorTrigger />
       </div>
       <div className="home-layout__detail">
