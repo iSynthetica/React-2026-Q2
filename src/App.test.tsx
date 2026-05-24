@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import App from './App';
+import { ThemeProvider } from './context/ThemeProvider';
 import { fetchCharacters } from './services/api';
 import type { CharacterListItem, FetchCharactersResult } from './types';
 
@@ -20,9 +21,11 @@ function mockFetchResult(
 
 function renderApp(): ReturnType<typeof render> {
   return render(
-    <MemoryRouter initialEntries={['/?page=1']}>
-      <App />
-    </MemoryRouter>
+    <ThemeProvider>
+      <MemoryRouter initialEntries={['/?page=1']}>
+        <App />
+      </MemoryRouter>
+    </ThemeProvider>
   );
 }
 
@@ -70,6 +73,10 @@ vi.mock('./components/Main/Main', () => ({
 }));
 
 vi.mock('./components/ErrorTrigger/ErrorTrigger', () => ({
+  default: () => null,
+}));
+
+vi.mock('./components/AppTopBar/AppTopBar', () => ({
   default: () => null,
 }));
 

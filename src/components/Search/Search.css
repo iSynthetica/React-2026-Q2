@@ -10,28 +10,30 @@
   min-width: 0;
   padding: 10px 14px;
   font-size: 1rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--input-border);
   border-radius: 6px;
   outline: none;
   transition: border-color 0.2s;
+  background: var(--bg);
+  color: var(--text-h);
 }
 
 .search__input:focus {
-  border-color: #3498db;
+  border-color: var(--accent);
 }
 
 .search__btn {
   flex-shrink: 0;
   padding: 10px 24px;
-  background: #3498db;
+  background: var(--accent);
   color: #fff;
   border: none;
   border-radius: 6px;
   font-size: 1rem;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: filter 0.2s;
 }
 
 .search__btn:hover {
-  background: #2980b9;
+  filter: brightness(1.05);
 }

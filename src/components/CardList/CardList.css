@@ -9,7 +9,7 @@
 
 .card-list__empty {
   text-align: center;
-  color: #888;
+  color: var(--card-muted);
   margin-top: 40px;
   font-size: 1rem;
 }
