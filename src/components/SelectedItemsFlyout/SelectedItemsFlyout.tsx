@@ -1,11 +1,15 @@
 import {
   useSelectedCount,
+  useSelectedItems,
   useSelectionStore,
 } from '../../store/selectionStore';
+import { toCsv } from '../../utils/csv';
+import { downloadTextAsFile } from '../../utils/download';
 import './SelectedItemsFlyout.css';
 
 function SelectedItemsFlyout() {
   const selectedCount = useSelectedCount();
+  const selectedItems = useSelectedItems();
   const clearSelected = useSelectionStore((state) => state.clearSelected);
 
   if (selectedCount === 0) {
@@ -13,7 +17,7 @@ function SelectedItemsFlyout() {
   }
 
   const handleDownload = (): void => {
-    // M4: wire CSV download
+    downloadTextAsFile(toCsv(selectedItems), `${selectedCount}_items.csv`);
   };
 
   const countLabel =
