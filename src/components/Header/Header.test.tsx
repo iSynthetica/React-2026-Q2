@@ -5,13 +5,21 @@ import { MemoryRouter } from 'react-router-dom';
 import Header from './Header';
 
 function renderHeader(
-  props: { initialTerm?: string; onSearch?: (term: string) => void } = {}
+  props: {
+    initialTerm?: string;
+    onSearch?: (term: string) => void;
+    onRefresh?: () => void;
+  } = {}
 ) {
-  const { initialTerm = '', onSearch = () => {} } = props;
+  const { initialTerm = '', onSearch = () => {}, onRefresh } = props;
 
   return render(
     <MemoryRouter>
-      <Header initialTerm={initialTerm} onSearch={onSearch} />
+      <Header
+        initialTerm={initialTerm}
+        onSearch={onSearch}
+        onRefresh={onRefresh}
+      />
     </MemoryRouter>
   );
 }
@@ -60,5 +68,13 @@ describe('Header', () => {
 
     expect(onSearch).toHaveBeenCalledTimes(1);
     expect(onSearch).toHaveBeenCalledWith('Kirk');
+  });
+
+  it('calls onRefresh when refresh button is clicked', async () => {
+    const onRefresh = vi.fn();
+    const user = userEvent.setup();
+    renderHeader({ onRefresh });
+    await user.click(screen.getByRole('button', { name: 'Refresh data' }));
+    expect(onRefresh).toHaveBeenCalledTimes(1);
   });
 });

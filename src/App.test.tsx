@@ -6,6 +6,8 @@ import App from './App';
 import { ThemeProvider } from './context/ThemeProvider';
 import { fetchCharacters } from './services/api';
 import type { CharacterListItem, FetchCharactersResult } from './types';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createTestQueryClient } from './test/queryTestUtils';
 
 const defaultPage: FetchCharactersResult['page'] = {
   pageNumber: 0,
@@ -20,12 +22,15 @@ function mockFetchResult(
 }
 
 function renderApp(): ReturnType<typeof render> {
+  const queryClient = createTestQueryClient();
   return render(
-    <ThemeProvider>
-      <MemoryRouter initialEntries={['/?page=1']}>
-        <App />
-      </MemoryRouter>
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <MemoryRouter initialEntries={['/?page=1']}>
+          <App />
+        </MemoryRouter>
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }
 
@@ -111,18 +116,16 @@ describe('App', () => {
 
   it('reads initial term from localStorage and fetches on mount', async () => {
     localStorageMock.getItem.mockReturnValue('  Kirk  ');
-    mockedFetchCharacters.mockResolvedValueOnce(mockFetchResult([]));
-
+    mockedFetchCharacters.mockResolvedValue(mockFetchResult([]));
     renderApp();
-
     expect(screen.getByTestId('main-loading')).toHaveTextContent('true');
     expect(screen.getByTestId('header-term')).toHaveTextContent('Kirk');
-
     await waitFor(() => {
       expect(mockedFetchCharacters).toHaveBeenCalledWith('Kirk', 0);
     });
-
-    expect(screen.getByTestId('main-loading')).toHaveTextContent('false');
+    await waitFor(() => {
+      expect(screen.getByTestId('main-loading')).toHaveTextContent('false');
+    });
   });
 
   it('updates items after successful fetch', async () => {
