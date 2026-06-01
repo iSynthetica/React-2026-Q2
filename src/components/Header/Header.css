@@ -53,3 +53,23 @@
   color: var(--accent);
   font-weight: 500;
 }
+
+.header__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.header__refresh {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.header__refresh:hover {
+  background: var(--accent-bg);
+  color: var(--text-h);
+}

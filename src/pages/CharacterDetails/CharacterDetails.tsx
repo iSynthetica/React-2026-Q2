@@ -1,21 +1,24 @@
-import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { fetchCharacterByUid } from '../../services/api';
-import { type CharacterDetail } from '../../types';
+import { useQueryClient } from '@tanstack/react-query';
+import { useCharacterQuery } from '../../hooks/queries/useCharacterQuery';
 import Spinner from '../../components/Spinner/Spinner';
 import {
   clearDetailsInSearchParams,
   getDetailsIdFromSearchParams,
 } from '../../utils/searchParams';
+import { queryKeys } from '../../utils/queryKeys';
 import './CharacterDetails.css';
 
 function CharacterDetails() {
+  const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const detailsId = getDetailsIdFromSearchParams(searchParams);
 
-  const [character, setCharacter] = useState<CharacterDetail | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { character, isLoading, isFetching, error } =
+    useCharacterQuery(detailsId);
+
+  const loading = isLoading || isFetching;
+  const errorMessage = error?.message ?? null;
 
   const handleClose = (): void => {
     setSearchParams((prev) => clearDetailsInSearchParams(prev), {
@@ -23,38 +26,13 @@ function CharacterDetails() {
     });
   };
 
-  useEffect(() => {
-    if (!detailsId) {
-      return;
-    }
+  const handleRefresh = (): void => {
+    if (!detailsId) return;
 
-    let cancelled = false;
-
-    const load = async (): Promise<void> => {
-      setLoading(true);
-      setError(null);
-      setCharacter(null);
-
-      try {
-        const data = await fetchCharacterByUid(detailsId);
-        if (cancelled) return;
-        setCharacter(data);
-        setLoading(false);
-      } catch (err) {
-        if (cancelled) return;
-        const message =
-          err instanceof Error ? err.message : 'Failed to load character';
-        setError(message);
-        setLoading(false);
-      }
-    };
-
-    void load();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [detailsId]);
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.character(detailsId),
+    });
+  };
 
   if (!detailsId) {
     return null;
@@ -64,21 +42,31 @@ function CharacterDetails() {
     <aside className="character-details" aria-label="Character details">
       <header className="character-details__header">
         <h2 className="character-details__title">Details</h2>
-        <button
-          type="button"
-          className="character-details__close"
-          onClick={handleClose}
-          aria-label="Close details"
-        >
-          Close
-        </button>
+        <div className="character-details__actions">
+          <button
+            type="button"
+            className="character-details__refresh"
+            onClick={handleRefresh}
+            aria-label="Refresh details"
+          >
+            Refresh
+          </button>
+          <button
+            type="button"
+            className="character-details__close"
+            onClick={handleClose}
+            aria-label="Close details"
+          >
+            Close
+          </button>
+        </div>
       </header>
 
       {loading && <Spinner />}
 
-      {!loading && error && (
+      {!loading && errorMessage && (
         <div className="character-details__body">
-          <p className="character-details__error">{error}</p>
+          <p className="character-details__error">{errorMessage}</p>
           <button
             type="button"
             className="character-details__close"
@@ -89,7 +77,7 @@ function CharacterDetails() {
         </div>
       )}
 
-      {!loading && !error && character && (
+      {!loading && !errorMessage && character && (
         <div className="character-details__body">
           <h3 className="character-details__name">{character.name}</h3>
           <p className="character-details__uid">UID: {character.uid}</p>

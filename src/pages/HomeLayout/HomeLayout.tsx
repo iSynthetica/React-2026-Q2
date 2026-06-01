@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Outlet, useSearchParams } from 'react-router-dom';
-import { fetchCharacters } from '../../services/api';
+import { useQueryClient } from '@tanstack/react-query';
+import { useCharactersQuery } from '../../hooks/queries/useCharactersQuery';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
-import { type CharacterListItem } from '../../types';
 import {
   apiToPage,
   clearDetailsInSearchParams,
@@ -13,6 +13,7 @@ import {
   setDetailsInSearchParams,
   setPageInSearchParams,
 } from '../../utils/searchParams';
+import { queryKeys } from '../../utils/queryKeys';
 import Header from '../../components/Header/Header';
 import Main from '../../components/Main/Main';
 import Pagination from '../../components/Pagination/Pagination';
@@ -22,26 +23,22 @@ import '../../App.css';
 import './HomeLayout.css';
 
 const LS_KEY = 'searchTerm';
-const LOADING_SIMULATION_MS = 250;
-
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-}
 
 function HomeLayout() {
+  const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useLocalStorage(LS_KEY, '');
-  const [items, setItems] = useState<CharacterListItem[]>([]);
-  const [totalPages, setTotalPages] = useState(1);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   const currentPage = getPageFromSearchParams(searchParams);
   const apiPage = pageToApi(currentPage);
   const detailsId = getDetailsIdFromSearchParams(searchParams);
   const isSplitView = detailsId !== null;
+
+  const { items, totalPages, pageNumber, isLoading, isFetching, error } =
+    useCharactersQuery(searchTerm, apiPage);
+
+  const loading = isLoading || isFetching;
+  const errorMessage = error?.message ?? null;
 
   useEffect(() => {
     if (searchParams.get(PAGE_PARAM)) return;
@@ -52,61 +49,25 @@ function HomeLayout() {
   }, [searchParams, setSearchParams]);
 
   useEffect(() => {
-    let cancelled = false;
+    if (loading || errorMessage) return;
 
-    const load = async (): Promise<void> => {
-      setLoading(true);
-      setError(null);
-
-      try {
-        await delay(LOADING_SIMULATION_MS);
-        if (cancelled) return;
-
-        const { items: nextItems, page } = await fetchCharacters(
-          searchTerm,
-          apiPage
-        );
-        if (cancelled) return;
-
-        setItems(nextItems);
-        setTotalPages(page.totalPages);
-
-        const urlPage = apiToPage(page.pageNumber);
-        if (urlPage !== currentPage) {
-          setSearchParams((prev) => setPageInSearchParams(prev, urlPage), {
-            replace: true,
-          });
-        }
-
-        setError(null);
-        setLoading(false);
-      } catch (err) {
-        if (cancelled) return;
-
-        const message =
-          err instanceof Error ? err.message : 'Something went wrong';
-        setError(message);
-        setItems([]);
-        setLoading(false);
-      }
-    };
-
-    void load();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [searchTerm, apiPage, currentPage, setSearchParams]);
+    const urlPage = apiToPage(pageNumber);
+    if (urlPage !== currentPage) {
+      setSearchParams((prev) => setPageInSearchParams(prev, urlPage), {
+        replace: true,
+      });
+    }
+  }, [loading, errorMessage, pageNumber, currentPage, setSearchParams]);
 
   useEffect(() => {
-    if (loading || error) return;
+    if (loading || errorMessage) return;
     if (currentPage <= totalPages) return;
 
     setSearchParams(
       (prev) => setPageInSearchParams(prev, totalPages, { clearDetails: true }),
       { replace: true }
     );
-  }, [loading, error, currentPage, totalPages, setSearchParams]);
+  }, [loading, errorMessage, currentPage, totalPages, setSearchParams]);
 
   const handleSearch = (term: string): void => {
     const trimmed = term.trim();
@@ -137,19 +98,35 @@ function HomeLayout() {
     });
   };
 
+  const handleRefresh = (): void => {
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.characters(searchTerm, apiPage),
+    });
+
+    if (detailsId) {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.character(detailsId),
+      });
+    }
+  };
+
   return (
     <div className={`home-layout ${isSplitView ? 'home-layout--split' : ''}`}>
       <div className="home-layout__list app">
-        <Header initialTerm={searchTerm} onSearch={handleSearch} />
+        <Header
+          initialTerm={searchTerm}
+          onSearch={handleSearch}
+          onRefresh={handleRefresh}
+        />
         <Main
           items={items}
           loading={loading}
-          error={error}
+          error={errorMessage}
           detailsId={detailsId}
           onOpenDetails={handleOpenDetails}
           onCloseDetails={detailsId ? handleCloseDetails : undefined}
         />
-        {!loading && !error && (
+        {!loading && !errorMessage && (
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}
