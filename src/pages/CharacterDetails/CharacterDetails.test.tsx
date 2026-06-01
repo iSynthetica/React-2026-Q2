@@ -6,6 +6,8 @@ import CharacterDetails from './CharacterDetails';
 import { fetchCharacterByUid } from '../../services/api';
 import { type CharacterDetail } from '../../types';
 import { createQueryWrapper } from '../../test/queryTestUtils';
+import { QueryClientProvider } from '@tanstack/react-query';
+
 
 vi.mock('../../services/api', () => ({
   fetchCharacterByUid: vi.fn(),
@@ -109,5 +111,40 @@ describe('CharacterDetails', () => {
     await waitFor(() => {
       expect(mockedFetchCharacterByUid).toHaveBeenCalledTimes(2);
     });
+  });
+
+  it('reuses cache when remounting with the same details id', async () => {
+    mockedFetchCharacterByUid.mockResolvedValue(detail);
+
+    const { Wrapper, queryClient } = createQueryWrapper();
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/?page=1&details=abc']}>
+        <Wrapper>
+          <CharacterDetails />
+        </Wrapper>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Spock')).toBeInTheDocument();
+    });
+
+    expect(mockedFetchCharacterByUid).toHaveBeenCalledTimes(1);
+    unmount();
+
+    render(
+      <MemoryRouter initialEntries={['/?page=1&details=abc']}>
+        <QueryClientProvider client={queryClient}>
+          <CharacterDetails />
+        </QueryClientProvider>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Spock')).toBeInTheDocument();
+    });
+
+    expect(mockedFetchCharacterByUid).toHaveBeenCalledTimes(1);
   });
 });
