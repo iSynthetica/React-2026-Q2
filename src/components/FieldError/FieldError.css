@@ -1,0 +1,11 @@
+.field-error {
+  min-height: 1.25rem;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.25rem;
+  color: transparent;
+}
+
+.field-error--visible {
+  color: #dc2626;
+}

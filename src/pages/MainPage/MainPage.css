@@ -1,0 +1,41 @@
+.main-page {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  padding: 32px 20px 48px;
+}
+
+.main-page__header {
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.main-page__title {
+  margin: 0 0 8px;
+  font-size: 2rem;
+  color: var(--text-h);
+}
+
+.main-page__subtitle {
+  margin: 0;
+  color: var(--text);
+}
+
+.main-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.main-page__submissions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.main-page__section-title {
+  margin: 0;
+  font-size: 1.4rem;
+  color: var(--text-h);
+}
